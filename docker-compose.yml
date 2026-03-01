@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  vsl-funnel:
+    build: .
+    container_name: wao-vsl-funnel
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    labels:
+      - "com.app.name=wao-vsl-funnel"
+      - "com.app.description=WAO x AppoG AI VSL Funnel Draft"
+
+networks:
+  default:
+    name: vsl-funnel-net
