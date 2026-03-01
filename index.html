@@ -580,7 +580,55 @@
   /* ANIMATIONS */
   .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
   .fade-up.visible { opacity: 1; transform: translateY(0); }
+  /* DISQUALIFIED CONTACT FORM */
+  .disq-form {
+    text-align: left;
+    margin-top: 24px;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .disq-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .disq-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .disq-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 15px;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+  .disq-input:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+  .disq-input::placeholder { color: var(--muted); }
+  .disq-textarea {
+    min-height: 110px;
+    line-height: 1.6;
+  }
+  @media (max-width: 600px) {
+    .disq-row { grid-template-columns: 1fr; }
+  }
 </style>
+<link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
+<script src="https://assets.calendly.com/assets/external/widget.js" type="text/javascript" async></script>
 </head>
 <body>
 
@@ -594,7 +642,7 @@
     <h1>We Build the<br><em>Full-Stack Growth System</em><br>That Scales Your Revenue</h1>
     <p class="hero-sub">Paid ads across every platform. High-converting funnels. AI-powered lead gen. One integrated system built by two agencies that have done it before &mdash; and will do it for you.</p>
     <div style="display:flex;gap:16px;flex-wrap:wrap;">
-      <a href="#booking" class="btn-primary">Book Your Growth Strategy Call <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      <a href="#qualify" class="btn-primary">Book Your Growth Strategy Call <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
       <a href="#vsl" class="btn-secondary">Watch the Overview &#9654;</a>
     </div>
     <div class="hero-stats">
@@ -681,11 +729,63 @@
           <div class="q-nav"><span class="q-counter">Question 3 of 3</span><button class="btn-next" id="next-3" disabled onclick="nextPanel(3)">See My Results &rarr;</button></div>
         </div>
         <div class="q-result" id="q-result">
-          <div class="result-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>You're a strong fit</div>
-          <div class="result-title">Great news &mdash; you qualify for a free Growth Strategy Session.</div>
-          <div class="result-body">Based on your profile, we can build a fully operational paid ads + funnel system for your business. Book a call and we'll map out the exact strategy &mdash; no commitment required.</div>
-          <a href="#booking" class="btn-primary" style="margin:0 auto;">Book My Free Strategy Call &rarr;</a>
-          <p style="font-size:13px;color:var(--muted);margin-top:16px;">No sales pressure. 45-minute working session. Limited spots.</p>
+
+          <!-- QUALIFIED STATE -->
+          <div id="result-qualified" style="display:none;">
+            <div class="result-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              You're a strong fit
+            </div>
+            <div class="result-title">Great news — you qualify for a free Growth Strategy Session.</div>
+            <div class="result-body">Based on your revenue and ad spend, we have a clear path to scale your results. Let's get 45 minutes on the calendar — no commitment, just a real plan.</div>
+            <button class="btn-primary" style="margin:0 auto;" onclick="openCalendly()">
+              Book My Free Strategy Call
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </button>
+            <p style="font-size:13px;color:var(--muted);margin-top:16px;">45-minute working session. Limited spots. No sales pressure.</p>
+          </div>
+
+          <!-- DISQUALIFIED STATE -->
+          <div id="result-disqualified" style="display:none;">
+            <div class="result-badge" style="background:rgba(232,180,74,0.1);border-color:rgba(232,180,74,0.3);color:var(--gold);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Not quite the right fit yet
+            </div>
+            <div class="result-title" style="font-size:19px;">We want to make sure we can genuinely help you.</div>
+            <div class="result-body">Based on your current stage, we may not be the right fit right now — but that can change. Leave your details below and we'll review your situation personally. If there's a path forward, we'll reach out.</div>
+
+            <div class="disq-form" id="disq-form-mid">
+              <div class="disq-row">
+                <div class="disq-field">
+                  <label>Your Name</label>
+                  <input type="text" id="disq-name-mid" placeholder="Full name" class="disq-input">
+                </div>
+                <div class="disq-field">
+                  <label>Email Address</label>
+                  <input type="email" id="disq-email-mid" placeholder="you@company.com" class="disq-input">
+                </div>
+              </div>
+              <div class="disq-field" style="margin-top:12px;">
+                <label>Company / Business Name</label>
+                <input type="text" id="disq-company-mid" placeholder="Your business name" class="disq-input">
+              </div>
+              <div class="disq-field" style="margin-top:12px;">
+                <label>Tell us about your situation</label>
+                <textarea id="disq-message-mid" placeholder="What are your current marketing challenges? What are you trying to grow? What have you tried so far?" class="disq-input disq-textarea"></textarea>
+              </div>
+              <button class="btn-primary" style="margin:20px auto 0;width:100%;justify-content:center;" onclick="submitDisqualified('mid')">
+                Submit for Review
+              </button>
+              <p style="font-size:12px;color:var(--muted);margin-top:10px;">We review every submission personally and follow up within 48 hours if there's a fit.</p>
+            </div>
+
+            <div id="disq-thanks-mid" style="display:none;padding:24px 0;">
+              <div class="result-badge" style="background:rgba(45,217,139,0.1);border-color:rgba(45,217,139,0.3);color:var(--green);">&#x2713; Submitted</div>
+              <div class="result-title" style="font-size:18px;margin-top:12px;">Thanks — we'll review your details.</div>
+              <p style="color:var(--muted);font-size:15px;margin-top:8px;">If there's a clear path to help you, someone from our team will be in touch within 48 hours.</p>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -800,13 +900,110 @@
     <div class="fq-inner">
       <span class="section-eyebrow" style="text-align:center;display:block;">Last Step</span>
       <h2>Tell Us About Your Business &mdash; We'll Build Your Strategy</h2>
-      <p>Fill in your details below. We only schedule calls with businesses we know we can help. This takes 60 seconds.</p>
-      <div class="fq-questions">
-        <div class="fq-group"><label><span class="q-num">1</span>What is your current annual revenue?</label><select class="fq-select" id="fq-revenue"><option value="">&#8212; Select your revenue range &#8212;</option><option>$500K or below</option><option>$500K &ndash; $2M</option><option>$2M &ndash; $10M</option><option>$10M or above</option></select></div>
-        <div class="fq-group"><label><span class="q-num">2</span>How many full-time employees?</label><select class="fq-select" id="fq-employees"><option value="">&#8212; Select your team size &#8212;</option><option>Under 10</option><option>10 &ndash; 50</option><option>50 &ndash; 100</option><option>100 and above</option></select></div>
-        <div class="fq-group"><label><span class="q-num">3</span>What is your current monthly ad spend?</label><select class="fq-select" id="fq-spend"><option value="">&#8212; Select your monthly spend &#8212;</option><option>Under $10K/month</option><option>$10K &ndash; $25K/month</option><option>$25K &ndash; $50K/month</option><option>Above $50K/month</option></select></div>
+      <p>Answer 3 quick questions. We only schedule calls with businesses we know we can help.</p>
+
+      <!-- FORM AREA -->
+      <div id="fq-form-area">
+        <div class="fq-questions">
+          <div class="fq-group">
+            <label><span class="q-num">1</span>What is your current annual revenue?</label>
+            <select class="fq-select" id="fq-revenue">
+              <option value="">&mdash; Select your revenue range &mdash;</option>
+              <option>$500K or below</option>
+              <option>$500K &#8211; $2M</option>
+              <option>$2M &#8211; $10M</option>
+              <option>$10M or above</option>
+            </select>
+          </div>
+          <div class="fq-group">
+            <label><span class="q-num">2</span>How many full-time employees?</label>
+            <select class="fq-select" id="fq-employees">
+              <option value="">&mdash; Select your team size &mdash;</option>
+              <option>Under 10</option>
+              <option>10 &#8211; 50</option>
+              <option>50 &#8211; 100</option>
+              <option>100 and above</option>
+            </select>
+          </div>
+          <div class="fq-group">
+            <label><span class="q-num">3</span>What is your current monthly ad spend?</label>
+            <select class="fq-select" id="fq-spend">
+              <option value="">&mdash; Select your monthly spend &mdash;</option>
+              <option>Under $10K/month</option>
+              <option>$10K &#8211; $25K/month</option>
+              <option>$25K &#8211; $50K/month</option>
+              <option>Above $50K/month</option>
+            </select>
+          </div>
+        </div>
+        <div class="fq-submit-wrap">
+          <button class="btn-primary" style="font-size:18px;padding:18px 44px;" onclick="handleFinalSubmit()">
+            See If I Qualify &rarr;
+          </button>
+          <p>Takes 30 seconds. No commitment.</p>
+        </div>
       </div>
-      <div class="fq-submit-wrap"><a href="#booking" class="btn-primary" style="font-size:18px;padding:18px 44px;" onclick="handleFinalSubmit()">Book My Free Strategy Call &rarr;</a><p>No commitment. No sales pitch. Just a real plan for your business.</p></div>
+
+      <!-- RESULT AREA (hidden until form submitted) -->
+      <div id="fq-result-area" style="display:none;margin-top:16px;">
+
+        <!-- QUALIFIED -->
+        <div id="fq-result-qualified" style="display:none;text-align:center;">
+          <div class="result-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            You qualify
+          </div>
+          <div class="result-title" style="margin-top:16px;">You're exactly who we work with.</div>
+          <p style="color:var(--muted);font-size:16px;max-width:460px;margin:12px auto 28px;">Let's get 45 minutes on the calendar. We'll show you exactly what we'd build for your business and what results to expect.</p>
+          <button class="btn-primary" style="font-size:18px;padding:18px 44px;margin:0 auto;" onclick="openCalendly()">
+            Book My Free Strategy Call
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </button>
+          <p style="font-size:12px;color:var(--muted);margin-top:14px;">No sales pressure. Real working session. Limited spots per month.</p>
+        </div>
+
+        <!-- DISQUALIFIED -->
+        <div id="fq-result-disqualified" style="display:none;text-align:center;">
+          <div class="result-badge" style="background:rgba(232,180,74,0.1);border-color:rgba(232,180,74,0.3);color:var(--gold);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Not quite the right fit yet
+          </div>
+          <div class="result-title" style="font-size:19px;margin-top:16px;">We want to be honest with you.</div>
+          <p style="color:var(--muted);font-size:15px;max-width:480px;margin:12px auto 28px;">Based on your current stage, we may not be able to deliver the kind of ROI we stand behind. But situations change &mdash; leave your details and we'll review your case personally.</p>
+
+          <div class="disq-form" id="disq-form-bottom">
+            <div class="disq-row">
+              <div class="disq-field">
+                <label>Your Name</label>
+                <input type="text" id="disq-name-bottom" placeholder="Full name" class="disq-input">
+              </div>
+              <div class="disq-field">
+                <label>Email Address</label>
+                <input type="email" id="disq-email-bottom" placeholder="you@company.com" class="disq-input">
+              </div>
+            </div>
+            <div class="disq-field" style="margin-top:12px;">
+              <label>Company / Business Name</label>
+              <input type="text" id="disq-company-bottom" placeholder="Your business name" class="disq-input">
+            </div>
+            <div class="disq-field" style="margin-top:12px;">
+              <label>Tell us about your situation</label>
+              <textarea id="disq-message-bottom" placeholder="What are your current marketing challenges? What are you trying to grow? What have you tried so far?" class="disq-input disq-textarea"></textarea>
+            </div>
+            <button class="btn-primary" style="margin:20px auto 0;width:100%;justify-content:center;" onclick="submitDisqualified('bottom')">
+              Submit for Review
+            </button>
+            <p style="font-size:12px;color:var(--muted);margin-top:10px;">We review every submission personally and follow up within 48 hours if there's a fit.</p>
+          </div>
+
+          <div id="disq-thanks-bottom" style="display:none;padding:24px 0;">
+            <div class="result-badge" style="background:rgba(45,217,139,0.1);border-color:rgba(45,217,139,0.3);color:var(--green);">&#x2713; Submitted</div>
+            <div class="result-title" style="font-size:18px;margin-top:12px;">Thanks &mdash; we'll review your details.</div>
+            <p style="color:var(--muted);font-size:15px;margin-top:8px;">If there's a clear path to help you, someone from our team will be in touch within 48 hours.</p>
+          </div>
+        </div>
+
+      </div>
     </div>
   </div>
 </section>
@@ -817,7 +1014,7 @@
     <h2>Let's Build Your<br><em>Growth System</em></h2>
     <p>Book a free 45-minute strategy session. We'll map out the exact system for your business &mdash; what we'd build, what it would cost, and what results to expect.</p>
     <div class="final-cta-btns">
-      <a href="#" class="btn-primary" style="font-size:18px;padding:18px 44px;">Book My Free Strategy Call <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></a>
+      <a href="#qualify" class="btn-primary" style="font-size:18px;padding:18px 44px;">See If I Qualify &rarr;</a>
     </div>
     <div class="trust-row">
       <div class="trust-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>No long-term lock-in</div>
@@ -845,7 +1042,41 @@
 </footer>
 
 <script>
+  // ─── QUALIFICATION CONFIG ───────────────────────────────────────────────
+  const CALENDLY_URL = 'YOUR_CALENDLY_URL'; // ← swap in real URL when ready
+
+  // Mid-page qualifier values (from onclick handlers — use regular hyphens)
+  const QUALIFIED_REVENUE_MID = ['$500K - $2M', '$2M - $10M', '$10M or above'];
+  const QUALIFIED_SPEND_MID   = ['$10K - $25K/mo', '$25K - $50K/mo', 'Above $50K/mo'];
+
+  // Bottom qualifier values (from <option> text — browser renders &#8211; as en-dash)
+  // We match both the raw entity rendering and common variants
+  function normalizeVal(v) { return v.replace(/[\u2013\u2014\u2012]/g, '-').replace(/\s+/g, ' ').trim(); }
+
+  const QUALIFIED_REVENUE_PATTERNS = ['$500K - $2M', '$2M - $10M', '$10M or above'];
+  const QUALIFIED_SPEND_PATTERNS   = ['$10K - $25K/mo', '$10K - $25K/month', '$25K - $50K/mo', '$25K - $50K/month', 'Above $50K/mo', 'Above $50K/month'];
+
+  function isQualified(rev, spend) {
+    const r = normalizeVal(rev || '');
+    const s = normalizeVal(spend || '');
+    const revOk = QUALIFIED_REVENUE_PATTERNS.some(p => r === p);
+    const spendOk = QUALIFIED_SPEND_PATTERNS.some(p => s === p);
+    return revOk && spendOk;
+  }
+
+  // ─── CALENDLY POPUP ─────────────────────────────────────────────────────
+  function openCalendly() {
+    if (typeof Calendly !== 'undefined') {
+      Calendly.initPopupWidget({ url: CALENDLY_URL });
+    } else {
+      // Fallback: open in new tab if widget hasn't loaded
+      window.open(CALENDLY_URL, '_blank');
+    }
+  }
+
+  // ─── MID-PAGE QUALIFIER ─────────────────────────────────────────────────
   const answers = { rev: null, emp: null, spend: null };
+
   function selectOption(btn, group, val) {
     const panel = btn.closest('.q-panel');
     panel.querySelectorAll('.q-option').forEach(b => b.classList.remove('selected'));
@@ -855,9 +1086,11 @@
     const nextBtn = document.getElementById('next-' + num);
     if (nextBtn) nextBtn.disabled = false;
   }
+
   function nextPanel(current) {
     const currentPanel = document.getElementById('qp-' + current);
     const stepBar = document.getElementById('step-bar-' + current);
+
     if (current < 3) {
       currentPanel.classList.remove('active');
       stepBar.classList.remove('active');
@@ -865,28 +1098,97 @@
       document.getElementById('qp-' + (current + 1)).classList.add('active');
       document.getElementById('step-bar-' + (current + 1)).classList.add('active');
     } else {
+      // Final step — evaluate qualification
       currentPanel.classList.remove('active');
       stepBar.classList.remove('active');
       stepBar.classList.add('done');
-      document.getElementById('q-result').classList.add('active');
+
+      const resultEl = document.getElementById('q-result');
+      resultEl.classList.add('active');
+
+      if (isQualified(answers.rev, answers.spend)) {
+        document.getElementById('result-qualified').style.display = 'block';
+        document.getElementById('result-disqualified').style.display = 'none';
+      } else {
+        document.getElementById('result-qualified').style.display = 'none';
+        document.getElementById('result-disqualified').style.display = 'block';
+      }
     }
   }
+
+  // ─── INLINE PILL QUALIFIER (mid-page) ───────────────────────────────────
   function togglePill(btn, group) {
     btn.parentElement.querySelectorAll('.iq-pill').forEach(p => p.classList.remove('sel'));
     btn.classList.add('sel');
   }
+
+  // ─── BOTTOM DROPDOWN QUALIFIER ──────────────────────────────────────────
   function handleFinalSubmit() {
+    const rev   = document.getElementById('fq-revenue').value;
+    const emp   = document.getElementById('fq-employees').value;
+    const spend = document.getElementById('fq-spend').value;
+
+    if (!rev || !spend) {
+      alert('Please answer all three questions before continuing.');
+      return;
+    }
+
+    const qualified = isQualified(rev, spend);
+
+    // Hide the form, show result
+    document.getElementById('fq-form-area').style.display = 'none';
+    document.getElementById('fq-result-area').style.display = 'block';
+
+    if (qualified) {
+      document.getElementById('fq-result-qualified').style.display = 'block';
+      document.getElementById('fq-result-disqualified').style.display = 'none';
+    } else {
+      document.getElementById('fq-result-qualified').style.display = 'none';
+      document.getElementById('fq-result-disqualified').style.display = 'block';
+    }
+  }
+
+  // ─── DISQUALIFIED FORM SUBMISSION ───────────────────────────────────────
+  function submitDisqualified(source) {
+    const suffix = source === 'mid' ? '-mid' : '-bottom';
+    const name    = document.getElementById('disq-name'    + suffix)?.value || '';
+    const email   = document.getElementById('disq-email'   + suffix)?.value || '';
+    const company = document.getElementById('disq-company' + suffix)?.value || '';
+    const message = document.getElementById('disq-message' + suffix)?.value || '';
+
+    if (!name || !email) {
+      alert('Please enter at least your name and email.');
+      return;
+    }
+
     const payload = {
-      revenue: document.getElementById('fq-revenue').value,
-      employees: document.getElementById('fq-employees').value,
-      adSpend: document.getElementById('fq-spend').value,
+      source: 'vsl-funnel-disqualified-' + source,
+      name, email, company, message,
+      qualifier_revenue:   answers.rev   || document.getElementById('fq-revenue')?.value   || '',
+      qualifier_employees: answers.emp   || document.getElementById('fq-employees')?.value || '',
+      qualifier_adspend:   answers.spend || document.getElementById('fq-spend')?.value      || '',
       timestamp: new Date().toISOString()
     };
-    console.log('Qualifier submission:', payload);
-    // TODO: POST to GoHighLevel webhook or n8n endpoint
+
+    console.log('Disqualified lead submission:', payload);
+
+    // TODO: Replace console.log above with your GHL webhook or n8n endpoint:
+    // fetch('https://your-webhook-url.com/disqualified-lead', {
+    //   method: 'POST',
+    //   headers: { 'Content-Type': 'application/json' },
+    //   body: JSON.stringify(payload)
+    // });
+
+    // Show thank you
+    document.getElementById('disq-form-' + source).style.display = 'none';
+    document.getElementById('disq-thanks-' + source).style.display = 'block';
   }
+
+  // ─── SCROLL ANIMATIONS ──────────────────────────────────────────────────
   const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
   }, { threshold: 0.1 });
   document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
 </script>
